@@ -22,15 +22,58 @@ export function formatDateShort(isoOrDate: string | Date): string {
   return format(date, "dd/MM");
 }
 
+const DATE_INPUT = /^(\d{4})-(\d{2})-(\d{2})$/;
+const TIME_INPUT = /^(\d{2}):(\d{2})$/;
+
+export function isDateInputValue(value: string): boolean {
+  return DATE_INPUT.test(value);
+}
+
+export function isTimeInputValue(value: string): boolean {
+  return TIME_INPUT.test(value);
+}
+
+export function toDateInputValue(date: Date): string {
+  if (Number.isNaN(date.getTime())) return "";
+  return format(date, "yyyy-MM-dd");
+}
+
+export function toTimeInputValue(date: Date): string {
+  if (Number.isNaN(date.getTime())) return "";
+  return format(date, "HH:mm");
+}
+
 export function toLocalInputValue(date: Date): string {
-  return format(date, "yyyy-MM-dd'T'HH:mm");
+  if (Number.isNaN(date.getTime())) return "";
+  return `${toDateInputValue(date)}T${toTimeInputValue(date)}`;
+}
+
+export function joinDateAndTime(dateValue: string, timeValue: string): Date | null {
+  const dateMatch = DATE_INPUT.exec(dateValue);
+  const timeMatch = TIME_INPUT.exec(timeValue);
+  if (!dateMatch || !timeMatch) return null;
+  const year = Number(dateMatch[1]);
+  const month = Number(dateMatch[2]);
+  const day = Number(dateMatch[3]);
+  const hours = Number(timeMatch[1]);
+  const minutes = Number(timeMatch[2]);
+  if (hours > 23 || minutes > 59) return null;
+  const date = new Date(year, month - 1, day, hours, minutes, 0, 0);
+  if (Number.isNaN(date.getTime())) return null;
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
+  return date;
 }
 
 export function parseLocalDateTime(value: string): Date | null {
   if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return date;
+  const [dateValue, timeValue] = value.split("T");
+  return joinDateAndTime(dateValue ?? "", (timeValue ?? "").slice(0, 5));
 }
 
 export function combineDateAndTime(day: Date, timeHHmm: string): Date {

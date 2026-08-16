@@ -156,6 +156,7 @@ describe("clientes e relatórios", () => {
     expect(parseLocalDateTime("")).toBeNull();
     expect(parseLocalDateTime("2026-08-17T")).toBeNull();
     expect(parseLocalDateTime("not-a-date")).toBeNull();
+    expect(parseLocalDateTime("08/17/2026, 02:00 PM")).toBeNull();
     expect(parseLocalDateTime("2026-08-17T14:00")).not.toBeNull();
   });
 

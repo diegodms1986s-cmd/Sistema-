@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { AppointmentFormPage } from "./AppointmentFormPage";
 import { StoreProvider } from "../state";
@@ -20,22 +19,24 @@ function renderForm() {
   );
 }
 
-describe("novo horário — roteiro de teste", () => {
-  it("não trava a tela se o horário estiver incompleto", async () => {
+describe("novo horário — data e hora", () => {
+  it("ignora texto fora do formato e não coloca valor inválido no campo", async () => {
     renderForm();
-    await waitFor(() => expect(screen.getByText("Novo horário")).toBeInTheDocument());
-    fireEvent.change(screen.getByLabelText("Início"), { target: { value: "" } });
+    await waitFor(() => expect(screen.getByLabelText("Data")).toBeInTheDocument());
+    const dateInput = screen.getByLabelText("Data") as HTMLInputElement;
+    const timeInput = screen.getByLabelText("Hora") as HTMLInputElement;
+    fireEvent.change(dateInput, { target: { value: "17/08/2026" } });
+    fireEvent.change(timeInput, { target: { value: "02:00 PM" } });
+    expect(dateInput.value).not.toBe("17/08/2026");
+    expect(timeInput.value).not.toBe("02:00 PM");
     expect(screen.getByText(/Término previsto/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled();
   });
 
-  it("mostra erro amigável com data inválida ao salvar", async () => {
-    const user = userEvent.setup();
+  it("mostra aviso se data ou hora ficarem vazias", async () => {
     renderForm();
-    await waitFor(() => expect(screen.getByLabelText("Cliente")).toBeInTheDocument());
-    await user.selectOptions(screen.getByLabelText("Cliente"), "cli_lucia");
-    await user.selectOptions(screen.getByLabelText("Serviço"), "svc_corte");
-    fireEvent.change(screen.getByLabelText("Início"), { target: { value: "2026-08-17T" } });
+    await waitFor(() => expect(screen.getByLabelText("Data")).toBeInTheDocument());
+    fireEvent.change(screen.getByLabelText("Data"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Hora"), { target: { value: "" } });
     fireEvent.submit(screen.getByRole("button", { name: "Salvar" }).closest("form")!);
     expect(await screen.findByText("Informe um horário válido.")).toBeInTheDocument();
   });

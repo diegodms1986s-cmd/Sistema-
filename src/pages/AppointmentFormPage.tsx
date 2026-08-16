@@ -1,7 +1,15 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { parseISO } from "date-fns";
-import { addMinutes, formatBRL, parseLocalDateTime, toLocalInputValue } from "../lib/dates";
+import {
+  addMinutes,
+  formatBRL,
+  isDateInputValue,
+  isTimeInputValue,
+  joinDateAndTime,
+  toDateInputValue,
+  toTimeInputValue,
+} from "../lib/dates";
 import { whatsappLink } from "../lib/phone";
 import { clientById, professionalById, serviceById } from "../lib/selectors";
 import { STATUS_LABEL, type AppointmentStatus } from "../types";
@@ -28,9 +36,9 @@ export function AppointmentFormPage() {
   const [professionalId, setProfessionalId] = useState(
     existing?.professionalId ?? state.professionals.find((item) => item.active)?.id ?? "",
   );
-  const [startLocal, setStartLocal] = useState(
-    existing ? toLocalInputValue(parseISO(existing.start)) : toLocalInputValue(new Date()),
-  );
+  const initialStart = existing ? parseISO(existing.start) : new Date();
+  const [dateValue, setDateValue] = useState(toDateInputValue(initialStart));
+  const [timeValue, setTimeValue] = useState(toTimeInputValue(initialStart));
   const [status, setStatus] = useState<AppointmentStatus>(existing?.status ?? "agendado");
   const [notes, setNotes] = useState(existing?.notes ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +46,7 @@ export function AppointmentFormPage() {
   const service = serviceById(state, serviceId);
   const client = clientById(state, clientId);
   const professional = professionalById(state, professionalId);
-  const startDate = parseLocalDateTime(startLocal);
+  const startDate = joinDateAndTime(dateValue, timeValue);
   const endIso = useMemo(() => {
     if (!service || !startDate) return "";
     return addMinutes(startDate, service.durationMinutes).toISOString();
@@ -115,15 +123,32 @@ export function AppointmentFormPage() {
             ))}
           </select>
         </label>
-        <label>
-          Início
-          <input
-            type="datetime-local"
-            value={startLocal}
-            onChange={(event) => setStartLocal(event.target.value)}
-            required
-          />
-        </label>
+        <div className="row">
+          <label style={{ flex: 1 }}>
+            Data
+            <input
+              type="date"
+              value={dateValue}
+              onChange={(event) => {
+                const next = event.target.value;
+                if (next === "" || isDateInputValue(next)) setDateValue(next);
+              }}
+              required
+            />
+          </label>
+          <label style={{ flex: 1 }}>
+            Hora
+            <input
+              type="time"
+              value={timeValue}
+              onChange={(event) => {
+                const next = event.target.value.slice(0, 5);
+                if (next === "" || isTimeInputValue(next)) setTimeValue(next);
+              }}
+              required
+            />
+          </label>
+        </div>
         <p className="muted">
           Término previsto:{" "}
           {service && endIso
