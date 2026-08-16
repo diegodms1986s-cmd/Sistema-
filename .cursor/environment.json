@@ -1,0 +1,5 @@
+{
+  "name": "Agenda Buddy",
+  "install": "npm install",
+  "start": "npm run dev"
+}
