@@ -29,6 +29,22 @@ npm test
 npm run build
 ```
 
+## Roteiro de teste (celular ou Chrome)
+
+1. Abra o app e toque em **Ver demonstração**.
+2. Confira a agenda de hoje (Ana, Carlos, Rafael).
+3. Em **Clientes**, busque `lucia` e abra o cadastro.
+4. Cadastre um serviço novo em **Mais → Serviços**.
+5. Marque um horário em **Agenda → +** e salve.
+6. Tente um horário que já está ocupado: deve avisar conflito.
+7. Em **Mais**, baixe o backup JSON.
+
+```bash
+npm test
+```
+
+Os testes automatizados cobrem conflito de horário, busca de cliente, demonstração, backup e data inválida no formulário.
+
 ## Uso no Android
 
 1. Abra o endereço do app no Chrome.

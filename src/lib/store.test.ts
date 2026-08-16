@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { emptyState } from "../lib/seed";
 import { canSchedule, findConflicts } from "../lib/schedule";
-import { apply } from "../lib/store";
-import { formatPhoneBR } from "../lib/phone";
+import { apply, DomainError } from "../lib/store";
+import { formatPhoneBR, whatsappLink } from "../lib/phone";
+import { parseLocalDateTime } from "../lib/dates";
 import { monthRevenueCents } from "../lib/reports";
 import { searchClients } from "../lib/selectors";
+import { exportState, importState } from "../lib/storage";
 import type { Appointment, AppState } from "../types";
 
 function apt(partial: Partial<Appointment>): Appointment {
@@ -148,5 +150,37 @@ describe("clientes e relatórios", () => {
       }),
     );
     expect(monthRevenueCents(state, new Date("2026-08-16T12:00:00.000Z"))).toBe(8000);
+  });
+
+  it("não quebra com data inválida digitada", () => {
+    expect(parseLocalDateTime("")).toBeNull();
+    expect(parseLocalDateTime("2026-08-17T")).toBeNull();
+    expect(parseLocalDateTime("not-a-date")).toBeNull();
+    expect(parseLocalDateTime("2026-08-17T14:00")).not.toBeNull();
+  });
+
+  it("recusa cliente sem nome", () => {
+    expect(() =>
+      apply(emptyState(), {
+        type: "saveClient",
+        client: { name: "  ", phone: "", email: "", notes: "" },
+      }),
+    ).toThrow(DomainError);
+  });
+
+  it("monta link de WhatsApp com DDI 55", () => {
+    expect(whatsappLink("11987654321", "Olá Ana")).toContain("wa.me/5511987654321");
+  });
+
+  it("exporta e importa backup JSON", () => {
+    let state = emptyState();
+    state = apply(state, {
+      type: "saveClient",
+      client: { name: "Ana", phone: "11", email: "", notes: "" },
+    });
+    const restored = importState(exportState(state));
+    expect(restored.clients).toHaveLength(1);
+    expect(restored.clients[0].name).toBe("Ana");
+    expect(() => importState("{}")).toThrow(/inválido/);
   });
 });

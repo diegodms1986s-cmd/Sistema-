@@ -26,6 +26,13 @@ export function toLocalInputValue(date: Date): string {
   return format(date, "yyyy-MM-dd'T'HH:mm");
 }
 
+export function parseLocalDateTime(value: string): Date | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date;
+}
+
 export function combineDateAndTime(day: Date, timeHHmm: string): Date {
   const [hours, minutes] = timeHHmm.split(":").map(Number);
   const next = new Date(day);

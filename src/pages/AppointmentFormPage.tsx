@@ -1,8 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { parseISO } from "date-fns";
-import { addMinutes, toLocalInputValue } from "../lib/dates";
-import { formatBRL } from "../lib/dates";
+import { addMinutes, formatBRL, parseLocalDateTime, toLocalInputValue } from "../lib/dates";
 import { whatsappLink } from "../lib/phone";
 import { clientById, professionalById, serviceById } from "../lib/selectors";
 import { STATUS_LABEL, type AppointmentStatus } from "../types";
@@ -39,13 +38,18 @@ export function AppointmentFormPage() {
   const service = serviceById(state, serviceId);
   const client = clientById(state, clientId);
   const professional = professionalById(state, professionalId);
+  const startDate = parseLocalDateTime(startLocal);
   const endIso = useMemo(() => {
-    if (!service) return "";
-    return addMinutes(new Date(startLocal), service.durationMinutes).toISOString();
-  }, [service, startLocal]);
+    if (!service || !startDate) return "";
+    return addMinutes(startDate, service.durationMinutes).toISOString();
+  }, [service, startDate]);
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
+    if (!startDate || !endIso) {
+      setError("Informe um horário válido.");
+      return;
+    }
     const message = dispatch({
       type: "saveAppointment",
       appointment: {
@@ -53,7 +57,7 @@ export function AppointmentFormPage() {
         clientId,
         serviceId,
         professionalId,
-        start: new Date(startLocal).toISOString(),
+        start: startDate.toISOString(),
         end: endIso,
         status,
         notes,
@@ -121,7 +125,10 @@ export function AppointmentFormPage() {
           />
         </label>
         <p className="muted">
-          Término previsto: {service ? new Date(endIso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "—"}
+          Término previsto:{" "}
+          {service && endIso
+            ? new Date(endIso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+            : "—"}
           {professional ? ` · ${professional.name}` : ""}
         </p>
         <label>
