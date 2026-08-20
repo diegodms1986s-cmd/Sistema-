@@ -1,9 +1,9 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { formatBRL, formatDateLong } from "../lib/dates";
 import { monthRevenueCents } from "../lib/reports";
 import { appointmentsOnDay } from "../lib/selectors";
-import { demoState } from "../lib/seed";
+import { hasUserData, mergeStates, recoverSavedAgenda } from "../lib/storage";
 import { AppointmentItem } from "../components/AppointmentItem";
 import { Empty, Fab } from "../components/Shell";
 import { useStore } from "../state";
@@ -16,6 +16,25 @@ export function HomePage() {
   const revenue = monthRevenueCents(state, today);
   const isEmpty =
     state.clients.length === 0 && state.appointments.length === 0 && state.services.length === 0;
+  const [recovering, setRecovering] = useState(false);
+  const [recoverMsg, setRecoverMsg] = useState<string | null>(null);
+
+  const recover = async () => {
+    setRecovering(true);
+    setRecoverMsg(null);
+    const stored = await recoverSavedAgenda();
+    setRecovering(false);
+    if (stored && hasUserData(stored)) {
+      dispatch({ type: "replace", state: mergeStates(state, stored) });
+      setRecoverMsg(
+        stored.clients.length === 1
+          ? "1 cliente de volta na agenda."
+          : `${stored.clients.length} clientes de volta na agenda.`,
+      );
+      return;
+    }
+    setRecoverMsg("Não achei um cadastro anterior neste celular.");
+  };
 
   return (
     <>
@@ -48,21 +67,18 @@ export function HomePage() {
 
       {isEmpty ? (
         <div className="card" style={{ marginBottom: 14 }}>
-          <p className="kicker">Começar</p>
+          <p className="kicker">Sua agenda</p>
           <h2 className="serif" style={{ margin: "6px 0 8px" }}>
-            Seu Agenda Buddy está vazio
+            Seus clientes ficam neste celular
           </h2>
           <p className="muted">
-            Cadastre clientes, serviços e horários. Se você já tinha cadastro e o atalho abriu
-            vazio, toque em Mais e importe o backup — os dados ficam neste aparelho, não na
-            assinatura.
+            Pode instalar o atalho e usar o app normalmente. O cadastro não some na ativação.
+            Se a lista abriu vazia, toque abaixo — a gente procura o que já estava salvo aqui.
           </p>
+          {recoverMsg ? <p style={{ marginTop: 10 }}>{recoverMsg}</p> : null}
           <div className="actions" style={{ marginTop: 12 }}>
-            <button
-              className="btn primary"
-              onClick={() => dispatch({ type: "replace", state: demoState() })}
-            >
-              Ver demonstração
+            <button className="btn primary" type="button" onClick={() => void recover()} disabled={recovering}>
+              {recovering ? "Procurando…" : "Trazer meus clientes de volta"}
             </button>
             <Link className="btn ghost" to="/clientes/novo">
               Cadastrar cliente

@@ -1,20 +1,9 @@
 import { Link } from "react-router-dom";
-import { demoState } from "../lib/seed";
-import { exportState, importState, resetState } from "../lib/storage";
+import { importState, resetState, shareAgendaCopy } from "../lib/storage";
 import { useStore } from "../state";
 
 export function MorePage() {
   const { state, dispatch } = useStore();
-
-  const downloadBackup = () => {
-    const blob = new Blob([exportState(state)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "agenda-buddy-backup.json";
-    link.click();
-    URL.revokeObjectURL(url);
-  };
 
   return (
     <>
@@ -43,17 +32,17 @@ export function MorePage() {
         </Link>
       </div>
 
-      <h2 className="serif">Dados neste aparelho</h2>
+      <h2 className="serif">Seus clientes</h2>
       <p className="muted">
-        Tudo fica salvo neste celular, neste atalho. Instalar o app de novo não deve apagar
-        clientes. Faça backup se for trocar de aparelho.
+        A lista fica neste celular. Instalar o atalho não apaga ninguém. Se quiser uma cópia
+        no WhatsApp ou nos Arquivos, use o botão abaixo.
       </p>
       <div className="actions">
-        <button className="btn primary" type="button" onClick={downloadBackup}>
-          Baixar backup
+        <button className="btn primary" type="button" onClick={() => void shareAgendaCopy(state)}>
+          Enviar cópia (WhatsApp)
         </button>
         <label className="btn ghost" style={{ cursor: "pointer" }}>
-          Importar backup
+          Trazer cópia de volta
           <input
             type="file"
             accept="application/json"
@@ -67,17 +56,10 @@ export function MorePage() {
           />
         </label>
         <button
-          className="btn ghost"
-          type="button"
-          onClick={() => dispatch({ type: "replace", state: demoState() })}
-        >
-          Carregar demonstração
-        </button>
-        <button
           className="btn danger"
           type="button"
           onClick={() => {
-            if (confirm("Apagar todos os dados deste aparelho?")) {
+            if (confirm("Apagar todos os clientes e horários deste celular?")) {
               dispatch({ type: "replace", state: resetState() });
             }
           }}

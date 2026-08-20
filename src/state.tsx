@@ -12,7 +12,9 @@ import { emptyState } from "./lib/seed";
 import {
   hasUserData,
   loadState,
-  restoreFromIndexedDb,
+  mergeStates,
+  recoverSavedAgenda,
+  requestPersistentStorage,
   saveState,
   userDataScore,
 } from "./lib/storage";
@@ -30,6 +32,13 @@ function readInitialState(): AppState {
   return loadState() ?? emptyState();
 }
 
+function keepClients(next: AppState): AppState {
+  if (hasUserData(next)) return next;
+  const stored = loadState();
+  if (stored && hasUserData(stored)) return stored;
+  return next;
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, rawDispatch] = useReducer(reducer, undefined, readInitialState);
   const stateRef = useRef(state);
@@ -40,16 +49,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [state]);
 
   useEffect(() => {
-    void restoreFromIndexedDb().then((stored) => {
+    void requestPersistentStorage();
+    void recoverSavedAgenda().then((stored) => {
       if (!stored || !hasUserData(stored)) return;
-      if (userDataScore(stored) <= userDataScore(stateRef.current)) return;
-      rawDispatch({ type: "hydrate", state: stored });
-      stateRef.current = stored;
+      const merged = mergeStates(stateRef.current, stored);
+      if (userDataScore(merged) <= userDataScore(stateRef.current)) return;
+      rawDispatch({ type: "hydrate", state: merged });
+      stateRef.current = merged;
     });
   }, []);
 
   const dispatch = (action: Action) => {
-    const next = apply(stateRef.current, action);
+    const next = keepClients(apply(stateRef.current, action));
     rawDispatch({ type: "replace", state: next });
     stateRef.current = next;
   };

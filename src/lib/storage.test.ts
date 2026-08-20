@@ -4,6 +4,7 @@ import {
   BACKUP_KEY,
   hasUserData,
   loadState,
+  mergeStates,
   saveState,
   resetState,
 } from "./storage";
@@ -26,6 +27,25 @@ describe("persistência depois da instalação", () => {
     localStorage.removeItem(STORAGE_KEY);
     expect(localStorage.getItem(BACKUP_KEY)).toBeTruthy();
     expect(loadState()?.clients).toHaveLength(4);
+  });
+
+  it("junta clientes de duas cópias sem apagar ninguém", () => {
+    const first = demoState();
+    const second = demoState();
+    second.clients = [
+      ...second.clients,
+      {
+        id: "cli_novo",
+        name: "Beatriz",
+        phone: "11900000000",
+        email: "",
+        notes: "",
+        createdAt: new Date().toISOString(),
+      },
+    ];
+    const merged = mergeStates(first, second);
+    expect(merged.clients.some((client) => client.name === "Ana Souza")).toBe(true);
+    expect(merged.clients.some((client) => client.name === "Beatriz")).toBe(true);
   });
 
   it("só zera quando o usuário pede", () => {
