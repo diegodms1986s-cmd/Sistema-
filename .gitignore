@@ -8,3 +8,11 @@ coverage
 .idea
 .vscode
 *.log
+android/.gradle
+android/app/build
+android/build
+android/local.properties
+android/captures
+android/.idea
+*.apk
+!release/*.apk

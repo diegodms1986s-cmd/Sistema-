@@ -51,4 +51,22 @@ Os testes automatizados cobrem conflito de horário, busca de cliente, demonstra
 2. Menu ⋮ → **Instalar aplicativo** (ou **Adicionar à tela inicial**).
 3. O Agenda Buddy aparece junto dos outros apps.
 
-Se você já tem o projeto quase pronto no notebook, envie esse código para este repositório (`git push`) para o agente continuar as correções em cima da sua versão.
+## APK (arquivo de verdade)
+
+Foi gerado um APK **novo** deste projeto: `release/Agenda-Buddy.apk`
+
+Ele é **offline**. **Não puxa** os clientes do Chrome. Quem instalar esse APK cadastra **dentro do APK**.
+
+No celular:
+
+1. Envie o arquivo `Agenda-Buddy.apk` (WhatsApp, Drive ou cabo)
+2. Abra o arquivo
+3. Se o Android pedir, permita **fontes desconhecidas** / instalar este app
+4. Abra o ícone **Agenda Buddy**
+
+Para gerar de novo:
+
+```bash
+npm run build:apk
+```
+
