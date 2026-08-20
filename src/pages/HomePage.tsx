@@ -53,8 +53,9 @@ export function HomePage() {
             Seu Agenda Buddy está vazio
           </h2>
           <p className="muted">
-            Cadastre clientes, serviços e horários. Se quiser ver o app funcionando agora,
-            carregue a demonstração.
+            Cadastre clientes, serviços e horários. Se você já tinha cadastro e o atalho abriu
+            vazio, toque em Mais e importe o backup — os dados ficam neste aparelho, não na
+            assinatura.
           </p>
           <div className="actions" style={{ marginTop: 12 }}>
             <button

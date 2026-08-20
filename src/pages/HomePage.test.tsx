@@ -4,9 +4,11 @@ import { MemoryRouter } from "react-router-dom";
 import { HomePage } from "./HomePage";
 import { StoreProvider } from "../state";
 import { STORAGE_KEY } from "../types";
+import { BACKUP_KEY } from "../lib/storage";
 
 function renderHome() {
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(BACKUP_KEY);
   return render(
     <StoreProvider>
       <MemoryRouter>

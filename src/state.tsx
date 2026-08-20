@@ -5,12 +5,17 @@ import {
   useMemo,
   useReducer,
   useRef,
-  useState,
   type ReactNode,
 } from "react";
 import type { AppState } from "./types";
 import { emptyState } from "./lib/seed";
-import { loadState, saveState } from "./lib/storage";
+import {
+  hasUserData,
+  loadState,
+  restoreFromIndexedDb,
+  saveState,
+  userDataScore,
+} from "./lib/storage";
 import { apply, DomainError, reducer, type Action } from "./lib/store";
 
 interface StoreValue {
@@ -21,22 +26,27 @@ interface StoreValue {
 
 const StoreContext = createContext<StoreValue | null>(null);
 
+function readInitialState(): AppState {
+  return loadState() ?? emptyState();
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, rawDispatch] = useReducer(reducer, emptyState());
-  const [hydrated, setHydrated] = useState(false);
+  const [state, rawDispatch] = useReducer(reducer, undefined, readInitialState);
   const stateRef = useRef(state);
   stateRef.current = state;
 
   useEffect(() => {
-    const stored = loadState();
-    if (stored) rawDispatch({ type: "hydrate", state: stored });
-    setHydrated(true);
-  }, []);
+    saveState(state);
+  }, [state]);
 
   useEffect(() => {
-    if (!hydrated) return;
-    saveState(state);
-  }, [state, hydrated]);
+    void restoreFromIndexedDb().then((stored) => {
+      if (!stored || !hasUserData(stored)) return;
+      if (userDataScore(stored) <= userDataScore(stateRef.current)) return;
+      rawDispatch({ type: "hydrate", state: stored });
+      stateRef.current = stored;
+    });
+  }, []);
 
   const dispatch = (action: Action) => {
     const next = apply(stateRef.current, action);
@@ -44,7 +54,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     stateRef.current = next;
   };
 
-  const value = useMemo(() => ({ state, dispatch, hydrated }), [state, hydrated]);
+  const value = useMemo(() => ({ state, dispatch, hydrated: true }), [state]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

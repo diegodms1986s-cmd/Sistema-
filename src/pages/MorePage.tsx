@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { demoState, emptyState } from "../lib/seed";
-import { exportState, importState } from "../lib/storage";
+import { demoState } from "../lib/seed";
+import { exportState, importState, resetState } from "../lib/storage";
 import { useStore } from "../state";
 
 export function MorePage() {
@@ -45,7 +45,8 @@ export function MorePage() {
 
       <h2 className="serif">Dados neste aparelho</h2>
       <p className="muted">
-        Tudo fica salvo no navegador deste celular. Faça backup se for trocar de aparelho.
+        Tudo fica salvo neste celular, neste atalho. Instalar o app de novo não deve apagar
+        clientes. Faça backup se for trocar de aparelho.
       </p>
       <div className="actions">
         <button className="btn primary" type="button" onClick={downloadBackup}>
@@ -77,7 +78,7 @@ export function MorePage() {
           type="button"
           onClick={() => {
             if (confirm("Apagar todos os dados deste aparelho?")) {
-              dispatch({ type: "replace", state: emptyState() });
+              dispatch({ type: "replace", state: resetState() });
             }
           }}
         >
