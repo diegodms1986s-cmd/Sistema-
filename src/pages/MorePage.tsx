@@ -30,6 +30,13 @@ export function MorePage() {
           </div>
           <span>›</span>
         </Link>
+        <Link className="card client-card" to="/admin">
+          <div>
+            <h3 style={{ margin: 0 }}>Administração</h3>
+            <p className="muted">Painel do admin autorizado</p>
+          </div>
+          <span>›</span>
+        </Link>
       </div>
 
       <h2 className="serif">Seus clientes</h2>

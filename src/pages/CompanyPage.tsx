@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { WEEKDAY_LABELS } from "../types";
 import { useSafeDispatch, useStore } from "../state";
 
@@ -8,6 +8,11 @@ export function CompanyPage() {
   const [company, setCompany] = useState(state.company);
   const [proName, setProName] = useState("");
   const [saved, setSaved] = useState(false);
+  const [proError, setProError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCompany(state.company);
+  }, [state.company]);
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -19,6 +24,7 @@ export function CompanyPage() {
     const workDays = company.workDays.includes(day)
       ? company.workDays.filter((item) => item !== day)
       : [...company.workDays, day].sort();
+    setSaved(false);
     setCompany({ ...company, workDays });
   };
 
@@ -30,7 +36,10 @@ export function CompanyPage() {
           Nome da empresa
           <input
             value={company.name}
-            onChange={(event) => setCompany({ ...company, name: event.target.value })}
+            onChange={(event) => {
+              setSaved(false);
+              setCompany({ ...company, name: event.target.value });
+            }}
           />
         </label>
         <label>
@@ -111,13 +120,19 @@ export function CompanyPage() {
         style={{ marginTop: 12 }}
         onSubmit={(event) => {
           event.preventDefault();
-          dispatch({
+          const message = dispatch({
             type: "saveProfessional",
             professional: { name: proName, color: "#c45c26", active: true },
           });
+          if (message) {
+            setProError(message);
+            return;
+          }
+          setProError(null);
           setProName("");
         }}
       >
+        {proError ? <div className="error">{proError}</div> : null}
         <label>
           Novo profissional
           <input value={proName} onChange={(event) => setProName(event.target.value)} />

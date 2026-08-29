@@ -2,10 +2,13 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import type { ReactNode } from "react";
 import { useStore } from "../state";
 
+const MAIS_PATHS = ["/mais", "/admin", "/administracao", "/empresa", "/servicos", "/relatorios"];
+
 export function Shell({ children }: { children: ReactNode }) {
   const { state } = useStore();
   const location = useLocation();
   const isWelcome = location.pathname === "/";
+  const maisActive = MAIS_PATHS.includes(location.pathname);
 
   return (
     <div className={`app-shell${isWelcome ? " welcome-shell" : ""}`}>
@@ -32,7 +35,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <NavLink to="/clientes">
             <span>☺</span>Clientes
           </NavLink>
-          <NavLink to="/mais">
+          <NavLink to="/mais" className={maisActive ? "active" : undefined}>
             <span>☰</span>Mais
           </NavLink>
         </nav>
