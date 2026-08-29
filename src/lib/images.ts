@@ -1,3 +1,5 @@
+import type { AppState } from "../types";
+
 export const COVER_MAX_EDGE = 400;
 export const COVER_QUALITY = 0.72;
 export const COVER_MAX_BYTES = 180_000;
@@ -16,10 +18,16 @@ export function isHeavyCover(bytes: number): boolean {
   return bytes > COVER_MAX_BYTES;
 }
 
-function dataUrlBytes(dataUrl: string): number {
-  const comma = dataUrl.indexOf(",");
-  const base64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
+export function coverPayloadBytes(cover: string): number {
+  if (!cover.startsWith("data:")) return cover.length;
+  const comma = cover.indexOf(",");
+  const base64 = comma >= 0 ? cover.slice(comma + 1) : cover;
   return Math.ceil((base64.length * 3) / 4);
+}
+
+export function needsCoverShrink(cover: string): boolean {
+  if (!cover) return false;
+  return isHeavyCover(coverPayloadBytes(cover)) || cover.length > 240_000;
 }
 
 export async function compressCover(file: File): Promise<string> {
@@ -36,12 +44,39 @@ export async function compressCover(file: File): Promise<string> {
   context.drawImage(bitmap, 0, 0, size.width, size.height);
   bitmap.close();
   const dataUrl = canvas.toDataURL("image/jpeg", COVER_QUALITY);
-  if (isHeavyCover(dataUrlBytes(dataUrl))) {
+  if (isHeavyCover(coverPayloadBytes(dataUrl))) {
     const tighter = canvas.toDataURL("image/jpeg", 0.55);
-    if (isHeavyCover(dataUrlBytes(tighter))) {
+    if (isHeavyCover(coverPayloadBytes(tighter))) {
       throw new Error("Essa foto ainda ficou pesada. Tente outra capa.");
     }
     return tighter;
   }
   return dataUrl;
+}
+
+export async function compressCoverFromSrc(src: string): Promise<string> {
+  const response = await fetch(src);
+  const blob = await response.blob();
+  const file = new File([blob], "capa.jpg", { type: blob.type || "image/jpeg" });
+  return compressCover(file);
+}
+
+export async function shrinkStoredCovers(state: AppState): Promise<{ state: AppState; changed: number }> {
+  const products = state.products ?? [];
+  if (products.length === 0) return { state, changed: 0 };
+  let changed = 0;
+  const next = await Promise.all(
+    products.map(async (product) => {
+      if (!needsCoverShrink(product.cover)) return product;
+      try {
+        const cover = await compressCoverFromSrc(product.cover);
+        if (cover === product.cover) return product;
+        changed += 1;
+        return { ...product, cover };
+      } catch {
+        return product;
+      }
+    }),
+  );
+  return changed ? { state: { ...state, products: next }, changed } : { state, changed: 0 };
 }

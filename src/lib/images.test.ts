@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { coverSize, isHeavyCover } from "./images";
+import { emptyState } from "./seed";
+import { coverSize, isHeavyCover, needsCoverShrink, shrinkStoredCovers } from "./images";
 
 describe("capas leves", () => {
   it("reduz capa grande para no máximo 400px", () => {
@@ -10,5 +11,17 @@ describe("capas leves", () => {
   it("marca capa pesada acima de 180kb", () => {
     expect(isHeavyCover(50_000)).toBe(false);
     expect(isHeavyCover(200_000)).toBe(true);
+  });
+
+  it("marca capa antiga grande para reduzir e não mexe na leve", async () => {
+    expect(needsCoverShrink("")).toBe(false);
+    expect(needsCoverShrink("x".repeat(300_000))).toBe(true);
+    const state = emptyState();
+    state.products = [
+      { id: "prd_1", name: "Dipirona", shelf: "farmacia", priceCents: 800, cover: "" },
+    ];
+    const result = await shrinkStoredCovers(state);
+    expect(result.changed).toBe(0);
+    expect(result.state.products[0].cover).toBe("");
   });
 });

@@ -2,15 +2,15 @@ import { useMemo, useState, type FormEvent } from "react";
 import { FastImage } from "../components/FastImage";
 import { Empty } from "../components/Shell";
 import { formatBRL } from "../lib/dates";
-import { compressCover } from "../lib/images";
+import { compressCover, shrinkStoredCovers } from "../lib/images";
 import { useSafeDispatch, useStore } from "../state";
 import type { ProductShelf } from "../types";
 
 type ShelfFilter = "todos" | ProductShelf;
 
 export function FarmaciaPage() {
-  const { state } = useStore();
-  const dispatch = useSafeDispatch();
+  const { state, dispatch } = useStore();
+  const safeDispatch = useSafeDispatch();
   const [filter, setFilter] = useState<ShelfFilter>("todos");
   const [name, setName] = useState("");
   const [shelf, setShelf] = useState<ProductShelf>("farmacia");
@@ -42,7 +42,7 @@ export function FarmaciaPage() {
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     const priceCents = Math.round(Number(price.replace(",", ".")) * 100);
-    const message = dispatch({
+    const message = safeDispatch({
       type: "saveProduct",
       product: {
         name,
@@ -64,6 +64,31 @@ export function FarmaciaPage() {
   return (
     <>
       <h1 className="page-title">Farmácia</h1>
+      <p className="muted" style={{ marginTop: -6 }}>
+        Capas novas já entram em miniatura. Capas antigas e grandes são reduzidas ao abrir esta tela
+        ou no botão abaixo — o produto não é apagado.
+      </p>
+      <div className="actions" style={{ margin: "12px 0 14px" }}>
+        <button
+          type="button"
+          className="btn ghost"
+          disabled={busy}
+          onClick={() => {
+            setBusy(true);
+            setError(null);
+            void shrinkStoredCovers(state).then((result) => {
+              setBusy(false);
+              if (!result.changed) {
+                setError(null);
+                return;
+              }
+              dispatch({ type: "replace", state: result.state });
+            });
+          }}
+        >
+          {busy ? "Reduzindo capas antigas…" : "Otimizar capas antigas"}
+        </button>
+      </div>
       <div className="actions" style={{ marginBottom: 14 }}>
         <button
           type="button"
@@ -97,7 +122,7 @@ export function FarmaciaPage() {
               <button
                 className="btn ghost"
                 type="button"
-                onClick={() => dispatch({ type: "removeProduct", id: product.id })}
+                onClick={() => safeDispatch({ type: "removeProduct", id: product.id })}
               >
                 Remover
               </button>
