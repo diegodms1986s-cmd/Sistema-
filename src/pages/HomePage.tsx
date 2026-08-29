@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { formatBRL, formatDateLong } from "../lib/dates";
 import { monthRevenueCents } from "../lib/reports";
 import { appointmentsOnDay } from "../lib/selectors";
+import { markEntered } from "../lib/session";
 import { hasUserData, mergeStates, recoverSavedAgenda } from "../lib/storage";
 import { AppointmentItem } from "../components/AppointmentItem";
 import { Empty, Fab } from "../components/Shell";
@@ -10,12 +11,18 @@ import { useStore } from "../state";
 
 export function HomePage() {
   const { state, dispatch } = useStore();
+  useEffect(() => {
+    markEntered();
+  }, []);
   const today = useMemo(() => new Date(), []);
   const todays = appointmentsOnDay(state, today);
   const activeToday = todays.filter((item) => item.status !== "cancelado");
   const revenue = monthRevenueCents(state, today);
   const isEmpty =
-    state.clients.length === 0 && state.appointments.length === 0 && state.services.length === 0;
+    state.clients.length === 0 &&
+    state.appointments.length === 0 &&
+    state.services.length === 0 &&
+    (state.products?.length ?? 0) === 0;
   const [recovering, setRecovering] = useState(false);
   const [recoverMsg, setRecoverMsg] = useState<string | null>(null);
 

@@ -4,6 +4,7 @@ import type {
   AppState,
   Client,
   Company,
+  Product,
   Professional,
   Service,
 } from "../types";
@@ -18,6 +19,8 @@ export type Action =
   | { type: "removeProfessional"; id: string }
   | { type: "saveService"; service: Omit<Service, "id"> & { id?: string } }
   | { type: "removeService"; id: string }
+  | { type: "saveProduct"; product: Omit<Product, "id"> & { id?: string } }
+  | { type: "removeProduct"; id: string }
   | { type: "saveClient"; client: Omit<Client, "id" | "createdAt"> & { id?: string } }
   | { type: "removeClient"; id: string }
   | {
@@ -79,6 +82,23 @@ export function reducer(state: AppState, action: Action): AppState {
     }
     case "removeService":
       return { ...state, services: state.services.filter((item) => item.id !== action.id) };
+    case "saveProduct": {
+      const product: Product = {
+        id: action.product.id ?? createId("prd"),
+        name: action.product.name.trim(),
+        shelf: action.product.shelf,
+        priceCents: Number(action.product.priceCents),
+        cover: action.product.cover,
+      };
+      if (!product.name) throw new DomainError("Informe o nome do produto.");
+      if (product.priceCents < 0) throw new DomainError("Preço inválido.");
+      if (product.cover.length > 220_000) {
+        throw new DomainError("A capa ainda está pesada. Escolha outra foto ou deixe sem capa.");
+      }
+      return { ...state, products: upsert(state.products ?? [], product) };
+    }
+    case "removeProduct":
+      return { ...state, products: (state.products ?? []).filter((item) => item.id !== action.id) };
     case "saveClient": {
       const existing = action.client.id
         ? state.clients.find((item) => item.id === action.client.id)

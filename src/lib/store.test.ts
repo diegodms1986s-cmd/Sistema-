@@ -160,6 +160,20 @@ describe("clientes e relatórios", () => {
     expect(parseLocalDateTime("2026-08-17T14:00")).not.toBeNull();
   });
 
+  it("recusa capa de produto ainda pesada", () => {
+    expect(() =>
+      apply(emptyState(), {
+        type: "saveProduct",
+        product: {
+          name: "Dipirona",
+          shelf: "farmacia",
+          priceCents: 800,
+          cover: "x".repeat(230_000),
+        },
+      }),
+    ).toThrow(/capa ainda está pesada/);
+  });
+
   it("recusa cliente sem nome", () => {
     expect(() =>
       apply(emptyState(), {

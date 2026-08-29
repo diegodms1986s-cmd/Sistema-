@@ -18,6 +18,7 @@ import {
   saveState,
   userDataScore,
 } from "./lib/storage";
+import { shrinkStoredCovers } from "./lib/images";
 import { apply, DomainError, reducer, type Action } from "./lib/store";
 
 interface StoreValue {
@@ -50,13 +51,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void requestPersistentStorage();
-    void recoverSavedAgenda().then((stored) => {
-      if (!stored || !hasUserData(stored)) return;
-      const merged = mergeStates(stateRef.current, stored);
-      if (userDataScore(merged) <= userDataScore(stateRef.current)) return;
-      rawDispatch({ type: "hydrate", state: merged });
-      stateRef.current = merged;
-    });
+    void (async () => {
+      if (!hasUserData(stateRef.current)) {
+        const stored = await recoverSavedAgenda();
+        if (stored && hasUserData(stored)) {
+          const merged = mergeStates(stateRef.current, stored);
+          if (userDataScore(merged) > userDataScore(stateRef.current)) {
+            rawDispatch({ type: "hydrate", state: merged });
+            stateRef.current = merged;
+          }
+        }
+      }
+      const shrunk = await shrinkStoredCovers(stateRef.current);
+      if (!shrunk.changed) return;
+      rawDispatch({ type: "hydrate", state: shrunk.state });
+      stateRef.current = shrunk.state;
+      saveState(shrunk.state, { force: true });
+    })();
   }, []);
 
   const dispatch = (action: Action) => {

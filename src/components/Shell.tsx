@@ -1,35 +1,53 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import type { ReactNode } from "react";
 import { useStore } from "../state";
 
+const MAIS_PATHS = [
+  "/mais",
+  "/admin",
+  "/administracao",
+  "/empresa",
+  "/servicos",
+  "/relatorios",
+  "/farmacia",
+];
+
 export function Shell({ children }: { children: ReactNode }) {
   const { state } = useStore();
+  const location = useLocation();
+  const isWelcome = location.pathname === "/";
+  const maisActive = MAIS_PATHS.includes(location.pathname);
+
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="brand">
-          <div className="mark">A</div>
-          <div>
-            <small>Cliente · empresa</small>
-            <strong>{state.company.name || "Agenda Buddy"}</strong>
-          </div>
-        </div>
-      </header>
+    <div className={`app-shell${isWelcome ? " welcome-shell" : ""}`}>
+      {isWelcome ? null : (
+        <header className="topbar">
+          <Link className="brand" to="/plataforma" aria-label="Home — entrar na plataforma">
+            <div className="mark">A</div>
+            <div>
+              <small>Cliente · empresa</small>
+              <strong>{state.company.name || "Agenda Buddy"}</strong>
+            </div>
+          </Link>
+        </header>
+      )}
       {children}
-      <nav className="nav" aria-label="Principal">
-        <NavLink to="/" end>
-          <span>⌂</span>Início
-        </NavLink>
-        <NavLink to="/agenda">
-          <span>▦</span>Agenda
-        </NavLink>
-        <NavLink to="/clientes">
-          <span>☺</span>Clientes
-        </NavLink>
-        <NavLink to="/mais">
-          <span>☰</span>Mais
-        </NavLink>
-      </nav>
+      {isWelcome ? null : (
+        <nav className="nav" aria-label="Principal">
+          <NavLink to="/plataforma">
+            <span>⌂</span>Home
+          </NavLink>
+          <NavLink to="/agenda">
+            <span>▦</span>Agenda
+          </NavLink>
+          <NavLink to="/clientes">
+            <span>☺</span>Clientes
+          </NavLink>
+          <NavLink to="/mais" className={maisActive ? "active" : undefined}>
+            <span>☰</span>Mais
+          </NavLink>
+        </nav>
+      )}
     </div>
   );
 }

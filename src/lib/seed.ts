@@ -27,6 +27,7 @@ export function emptyState(): AppState {
       { id: "pro_diego", name: "Diego", color: "#2f4f45", active: true },
     ],
     services: [],
+    products: [],
     clients: [],
     appointments: [],
   };
@@ -99,6 +100,10 @@ export function demoState(): AppState {
     },
     professionals: [diego, marina],
     services: [corte, barba, combo, hidrata],
+    products: [
+      { id: "prd_dip", name: "Dipirona 500mg", shelf: "farmacia", priceCents: 890, cover: "" },
+      { id: "prd_prot", name: "Protetor solar FPS 50", shelf: "geral", priceCents: 4590, cover: "" },
+    ],
     clients: [ana, carlos, lucia, rafael],
     appointments: [
       {
