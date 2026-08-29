@@ -67,6 +67,68 @@ h2,
   padding: 18px 16px calc(var(--nav) + 28px);
 }
 
+.app-shell.welcome-shell {
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.welcome {
+  width: min(420px, calc(100% - 32px));
+  margin: 24px auto;
+  background: var(--pine);
+  color: #f6f1e8;
+  border-radius: 32px;
+  padding: 36px 28px 32px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow);
+}
+
+.welcome .kicker {
+  color: #d7e4dc;
+}
+
+.welcome-mark {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: #f6f1e8;
+  color: var(--pine);
+  display: grid;
+  place-items: center;
+  font-family: Fraunces, serif;
+  font-size: 32px;
+  margin: 8px 0 4px;
+}
+
+.welcome-title {
+  margin: 0;
+  font-size: 36px;
+  color: #fffaf2;
+}
+
+.welcome-copy {
+  margin: 0 0 8px;
+  color: #d7e4dc;
+  max-width: 28ch;
+}
+
+.welcome-home {
+  min-width: 220px;
+  padding: 16px 28px;
+  font-size: 20px;
+  background: var(--clay);
+  color: #fff8f2;
+}
+
+.welcome .muted {
+  color: #d7e4dc;
+}
+
 .topbar {
   display: flex;
   align-items: center;
@@ -79,6 +141,7 @@ h2,
   display: flex;
   align-items: center;
   gap: 10px;
+  color: inherit;
 }
 
 .mark {
