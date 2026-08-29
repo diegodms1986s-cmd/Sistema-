@@ -12,10 +12,10 @@
   --ok: #2f6b4f;
   --warn: #9a5b12;
   --danger: #8f2d2d;
-  --shadow: 0 14px 40px rgba(28, 23, 18, 0.08);
+  --shadow: 0 8px 20px rgba(28, 23, 18, 0.06);
   --radius: 22px;
   --nav: 72px;
-  font-family: Outfit, "Segoe UI", sans-serif;
+  font-family: "Segoe UI", Roboto, system-ui, sans-serif;
   color: var(--ink);
   background: var(--bg);
   font-size: 16px;
@@ -55,7 +55,7 @@ a {
 h1,
 h2,
 .serif {
-  font-family: Fraunces, Georgia, serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-weight: 650;
   letter-spacing: -0.03em;
 }
@@ -100,7 +100,7 @@ h2,
   color: var(--pine);
   display: grid;
   place-items: center;
-  font-family: Fraunces, serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 32px;
   margin: 8px 0 4px;
 }
@@ -152,7 +152,7 @@ h2,
   color: #f7efe3;
   display: grid;
   place-items: center;
-  font-family: Fraunces, serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 20px;
 }
 
@@ -165,7 +165,7 @@ h2,
 }
 
 .brand strong {
-  font-family: Fraunces, serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 20px;
 }
 
@@ -246,7 +246,7 @@ h2,
 }
 
 .stat strong {
-  font-family: Fraunces, serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 28px;
 }
 
@@ -278,9 +278,17 @@ h2,
 .chip.cancelado { background: #eee4dc; color: var(--muted); }
 .chip.faltou { background: #f4d9d4; color: var(--danger); }
 
+img {
+  max-width: 100%;
+  height: auto;
+  content-visibility: auto;
+}
+
 .list {
   display: grid;
   gap: 10px;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 80px;
 }
 
 .item {
@@ -295,14 +303,14 @@ h2,
 }
 
 .item time {
-  font-family: Fraunces, serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 18px;
 }
 
 .item h3 {
   margin: 0;
   font-size: 16px;
-  font-family: Outfit, sans-serif;
+  font-family: "Segoe UI", Roboto, system-ui, sans-serif;
   font-weight: 650;
 }
 

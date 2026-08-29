@@ -1,10 +1,14 @@
 import { Link, Navigate } from "react-router-dom";
+import { hasEntered, markEntered } from "../lib/session";
 import { useStore } from "../state";
 
 export function WelcomePage() {
   const { state } = useStore();
   const alreadyInPlatform =
-    state.clients.length > 0 || state.appointments.length > 0 || state.services.length > 0;
+    hasEntered() ||
+    state.clients.length > 0 ||
+    state.appointments.length > 0 ||
+    state.services.length > 0;
 
   if (alreadyInPlatform) {
     return <Navigate to="/plataforma" replace />;
@@ -20,7 +24,7 @@ export function WelcomePage() {
       <p className="welcome-copy">
         Toque em Home para entrar direto na plataforma: agenda, clientes e empresa.
       </p>
-      <Link className="btn primary welcome-home" to="/plataforma">
+      <Link className="btn primary welcome-home" to="/plataforma" onClick={markEntered}>
         Home
       </Link>
       <p className="muted">Entrar na plataforma</p>

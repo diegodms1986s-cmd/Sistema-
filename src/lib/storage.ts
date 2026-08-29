@@ -75,15 +75,14 @@ function readSnapshots(): AppState[] {
   }
 }
 
-function writeSnapshots(state: AppState): void {
-  if (!hasUserData(state) || typeof localStorage === "undefined") return;
-  const next = [...readSnapshots().filter((item) => userDataScore(item) > 0), state].slice(-5);
-  localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(next));
+function peekStored(): AppState | null {
+  return pickRicher(readKey(STORAGE_KEY), readKey(BACKUP_KEY));
 }
 
 function scanLocalStorage(): AppState | null {
   if (typeof localStorage === "undefined") return null;
-  let best: AppState | null = null;
+  let best = peekStored();
+  if (best && hasUserData(best)) return best;
   for (let index = 0; index < localStorage.length; index += 1) {
     const key = localStorage.key(index);
     if (!key?.startsWith("agenda-buddy")) continue;
@@ -97,25 +96,35 @@ function scanLocalStorage(): AppState | null {
 }
 
 export function loadState(): AppState | null {
-  return scanLocalStorage();
+  return peekStored() ?? scanLocalStorage();
 }
 
-function writeLocal(state: AppState): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+let lastSavedJson = "";
+let idbTimer = 0;
+
+function writeLocal(state: AppState, json: string): void {
+  localStorage.setItem(STORAGE_KEY, json);
   if (hasUserData(state)) {
-    localStorage.setItem(BACKUP_KEY, JSON.stringify(state));
-    writeSnapshots(state);
+    localStorage.setItem(BACKUP_KEY, json);
   }
 }
 
 export function saveState(state: AppState, options?: { force?: boolean }): void {
   if (typeof localStorage === "undefined") return;
-  const existing = loadState();
+  const existing = peekStored();
   if (!options?.force && existing && hasUserData(existing) && !hasUserData(state)) {
     return;
   }
-  writeLocal(state);
-  void writeIndexedDb(state);
+  const json = JSON.stringify(state);
+  const current = localStorage.getItem(STORAGE_KEY);
+  if (json === lastSavedJson && current === json) return;
+  lastSavedJson = json;
+  writeLocal(state, json);
+  if (idbTimer) window.clearTimeout(idbTimer);
+  idbTimer = window.setTimeout(() => {
+    idbTimer = 0;
+    void writeIndexedDb(state);
+  }, 250);
 }
 
 export function exportState(state: AppState): string {
@@ -129,6 +138,11 @@ export function importState(raw: string): AppState {
 }
 
 export function resetState(): AppState {
+  lastSavedJson = "";
+  if (idbTimer) {
+    window.clearTimeout(idbTimer);
+    idbTimer = 0;
+  }
   if (typeof localStorage !== "undefined") {
     const keys: string[] = [];
     for (let index = 0; index < localStorage.length; index += 1) {
@@ -142,8 +156,15 @@ export function resetState(): AppState {
 }
 
 export async function requestPersistentStorage(): Promise<void> {
+  const run = () => {
+    void navigator.storage?.persist?.().catch(() => undefined);
+  };
   try {
-    await navigator.storage?.persist?.();
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(run);
+      return;
+    }
+    window.setTimeout(run, 1500);
   } catch {
     /* ignore */
   }
@@ -227,7 +248,9 @@ export async function recoverSavedAgenda(): Promise<AppState | null> {
   const fromIdb = await readIndexedDb();
   const recovered = pickRicher(fromDisk, fromIdb);
   if (recovered && hasUserData(recovered) && typeof localStorage !== "undefined") {
-    writeLocal(recovered);
+    const json = JSON.stringify(recovered);
+    lastSavedJson = json;
+    writeLocal(recovered, json);
   }
   return recovered;
 }

@@ -50,6 +50,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void requestPersistentStorage();
+    if (hasUserData(stateRef.current)) return;
     void recoverSavedAgenda().then((stored) => {
       if (!stored || !hasUserData(stored)) return;
       const merged = mergeStates(stateRef.current, stored);

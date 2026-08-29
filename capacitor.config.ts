@@ -7,6 +7,12 @@ const config: CapacitorConfig = {
   android: {
     allowMixedContent: false,
   },
+  plugins: {
+    SplashScreen: {
+      launchShowDuration: 200,
+      launchAutoHide: true,
+    },
+  },
 };
 
 export default config;

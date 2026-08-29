@@ -4,12 +4,13 @@ import {
   AUTHORIZED_ADMIN_EMAIL,
   endAdminSession,
   readAdminSession,
+  readLastAdminEmail,
   startAdminSession,
 } from "../lib/admin";
 
 export function AdminPage() {
   const [session, setSession] = useState<string | null>(() => readAdminSession());
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => readLastAdminEmail());
   const [error, setError] = useState<string | null>(null);
 
   const onSubmit = (event: FormEvent) => {
