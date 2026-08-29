@@ -284,6 +284,16 @@ img {
   content-visibility: auto;
 }
 
+.cover-wrap {
+  position: relative;
+}
+
+.cover-wrap .chip {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+}
+
 .cover-thumb,
 .cover-ph {
   width: 100%;

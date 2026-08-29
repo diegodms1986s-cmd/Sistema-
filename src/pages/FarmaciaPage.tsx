@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { FastImage } from "../components/FastImage";
 import { Empty } from "../components/Shell";
 import { formatBRL } from "../lib/dates";
-import { compressCover, needsCoverShrink, shrinkStoredCovers } from "../lib/images";
+import { compressCover, isThumbnailCover, needsCoverShrink, shrinkStoredCovers } from "../lib/images";
 import { useSafeDispatch, useStore } from "../state";
 import type { Product, ProductShelf } from "../types";
 
@@ -152,18 +152,18 @@ export function FarmaciaPage() {
         <div className="product-grid">
           {visible.map((product) => (
             <article key={product.id} className="card product-card">
-              <FastImage src={product.cover} alt={product.name} />
+              <div className="cover-wrap">
+                <FastImage src={product.cover} alt={product.name} />
+                {product.cover ? (
+                  <span className={`chip ${isThumbnailCover(product.cover) ? "concluido" : "faltou"}`}>
+                    {isThumbnailCover(product.cover) ? "Miniatura" : "Capa grande"}
+                  </span>
+                ) : null}
+              </div>
               <div>
                 <h3 style={{ margin: 0 }}>{product.name}</h3>
                 <p className="muted" style={{ margin: "4px 0 0" }}>
                   {product.shelf === "farmacia" ? "Farmácia" : "Geral"} · {formatBRL(product.priceCents)}
-                </p>
-                <p className="muted" style={{ margin: "4px 0 0" }}>
-                  {product.cover
-                    ? needsCoverShrink(product.cover)
-                      ? "Capa ainda grande"
-                      : "Miniatura"
-                    : "Sem capa"}
                 </p>
               </div>
               <label className="btn ghost" style={{ cursor: "pointer" }}>

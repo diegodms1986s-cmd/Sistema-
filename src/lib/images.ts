@@ -25,10 +25,14 @@ export function coverPayloadBytes(cover: string): number {
   return Math.ceil((base64.length * 3) / 4);
 }
 
+export function isThumbnailCover(cover: string): boolean {
+  return cover.startsWith("data:image/jpeg") && coverPayloadBytes(cover) <= COVER_MAX_BYTES;
+}
+
 export function needsCoverShrink(cover: string): boolean {
-  if (!cover) return false;
+  if (!cover || isThumbnailCover(cover)) return false;
   if (/^https?:\/\//i.test(cover)) return true;
-  return coverPayloadBytes(cover) > 40_000 || cover.length > 80_000;
+  return isHeavyCover(coverPayloadBytes(cover)) || cover.length > 240_000;
 }
 
 function canvasToCover(canvas: HTMLCanvasElement): string {
