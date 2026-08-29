@@ -27,22 +27,11 @@ export function coverPayloadBytes(cover: string): number {
 
 export function needsCoverShrink(cover: string): boolean {
   if (!cover) return false;
-  return isHeavyCover(coverPayloadBytes(cover)) || cover.length > 240_000;
+  if (/^https?:\/\//i.test(cover)) return true;
+  return coverPayloadBytes(cover) > 40_000 || cover.length > 80_000;
 }
 
-export async function compressCover(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const size = coverSize(bitmap.width, bitmap.height);
-  const canvas = document.createElement("canvas");
-  canvas.width = size.width;
-  canvas.height = size.height;
-  const context = canvas.getContext("2d");
-  if (!context) {
-    bitmap.close();
-    throw new Error("Não consegui reduzir a capa.");
-  }
-  context.drawImage(bitmap, 0, 0, size.width, size.height);
-  bitmap.close();
+function canvasToCover(canvas: HTMLCanvasElement): string {
   const dataUrl = canvas.toDataURL("image/jpeg", COVER_QUALITY);
   if (isHeavyCover(coverPayloadBytes(dataUrl))) {
     const tighter = canvas.toDataURL("image/jpeg", 0.55);
@@ -52,6 +41,51 @@ export async function compressCover(file: File): Promise<string> {
     return tighter;
   }
   return dataUrl;
+}
+
+async function drawFileToCanvas(file: File): Promise<HTMLCanvasElement> {
+  if (typeof createImageBitmap === "function") {
+    const bitmap = await createImageBitmap(file);
+    const size = coverSize(bitmap.width, bitmap.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const context = canvas.getContext("2d");
+    if (!context) {
+      bitmap.close();
+      throw new Error("Não consegui reduzir a capa.");
+    }
+    context.drawImage(bitmap, 0, 0, size.width, size.height);
+    bitmap.close();
+    return canvas;
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const image = await loadImage(url);
+    const size = coverSize(image.naturalWidth || image.width, image.naturalHeight || image.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Não consegui reduzir a capa.");
+    context.drawImage(image, 0, 0, size.width, size.height);
+    return canvas;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Não consegui abrir essa foto."));
+    image.src = src;
+  });
+}
+
+export async function compressCover(file: File): Promise<string> {
+  return canvasToCover(await drawFileToCanvas(file));
 }
 
 export async function compressCoverFromSrc(src: string): Promise<string> {

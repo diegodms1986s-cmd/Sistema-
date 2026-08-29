@@ -16,6 +16,7 @@ describe("capas leves", () => {
   it("marca capa antiga grande para reduzir e não mexe na leve", async () => {
     expect(needsCoverShrink("")).toBe(false);
     expect(needsCoverShrink("x".repeat(300_000))).toBe(true);
+    expect(needsCoverShrink("https://cdn.exemplo.com/capa-grande.jpg")).toBe(true);
     const state = emptyState();
     state.products = [
       { id: "prd_1", name: "Dipirona", shelf: "farmacia", priceCents: 800, cover: "" },
