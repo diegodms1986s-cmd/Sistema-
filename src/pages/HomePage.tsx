@@ -19,7 +19,10 @@ export function HomePage() {
   const activeToday = todays.filter((item) => item.status !== "cancelado");
   const revenue = monthRevenueCents(state, today);
   const isEmpty =
-    state.clients.length === 0 && state.appointments.length === 0 && state.services.length === 0;
+    state.clients.length === 0 &&
+    state.appointments.length === 0 &&
+    state.services.length === 0 &&
+    (state.products?.length ?? 0) === 0;
   const [recovering, setRecovering] = useState(false);
   const [recoverMsg, setRecoverMsg] = useState<string | null>(null);
 

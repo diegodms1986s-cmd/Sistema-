@@ -1,4 +1,4 @@
-import type { Appointment, AppState, Client, Professional, Service } from "../types";
+import type { Appointment, AppState, Client, Product, Professional, Service } from "../types";
 import { STORAGE_KEY } from "../types";
 import { emptyState } from "./seed";
 
@@ -13,7 +13,8 @@ export function userDataScore(state: AppState): number {
   return (
     state.clients.length * 100 +
     state.appointments.length * 10 +
-    state.services.length
+    state.services.length +
+    (state.products?.length ?? 0)
   );
 }
 
@@ -30,6 +31,7 @@ function parseState(raw: string | null): AppState | null {
     if (!Array.isArray(parsed.appointments)) parsed.appointments = [];
     if (!Array.isArray(parsed.services)) parsed.services = [];
     if (!Array.isArray(parsed.professionals)) parsed.professionals = [];
+    if (!Array.isArray(parsed.products)) parsed.products = [];
     return parsed;
   } catch {
     return null;
@@ -59,6 +61,7 @@ export function mergeStates(current: AppState, incoming: AppState): AppState {
     company: incoming.company,
     professionals: mergeById(current.professionals, incoming.professionals) as Professional[],
     services: mergeById(current.services, incoming.services) as Service[],
+    products: mergeById(current.products ?? [], incoming.products ?? []) as Product[],
     clients: mergeById(current.clients, incoming.clients) as Client[],
     appointments: mergeById(current.appointments, incoming.appointments) as Appointment[],
   };

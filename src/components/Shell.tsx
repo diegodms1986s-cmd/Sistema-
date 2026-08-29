@@ -2,7 +2,15 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import type { ReactNode } from "react";
 import { useStore } from "../state";
 
-const MAIS_PATHS = ["/mais", "/admin", "/administracao", "/empresa", "/servicos", "/relatorios"];
+const MAIS_PATHS = [
+  "/mais",
+  "/admin",
+  "/administracao",
+  "/empresa",
+  "/servicos",
+  "/relatorios",
+  "/farmacia",
+];
 
 export function Shell({ children }: { children: ReactNode }) {
   const { state } = useStore();

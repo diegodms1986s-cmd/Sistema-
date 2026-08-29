@@ -9,6 +9,13 @@ export function MorePage() {
     <>
       <h1 className="page-title">Mais</h1>
       <div className="list">
+        <Link className="card client-card" to="/farmacia">
+          <div>
+            <h3 style={{ margin: 0 }}>Farmácia</h3>
+            <p className="muted">Todos e capas leves</p>
+          </div>
+          <span>›</span>
+        </Link>
         <Link className="card client-card" to="/servicos">
           <div>
             <h3 style={{ margin: 0 }}>Serviços</h3>

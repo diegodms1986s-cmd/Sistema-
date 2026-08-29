@@ -8,7 +8,8 @@ export function WelcomePage() {
     hasEntered() ||
     state.clients.length > 0 ||
     state.appointments.length > 0 ||
-    state.services.length > 0;
+    state.services.length > 0 ||
+    (state.products?.length ?? 0) > 0;
 
   if (alreadyInPlatform) {
     return <Navigate to="/plataforma" replace />;

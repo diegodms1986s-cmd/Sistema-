@@ -284,6 +284,26 @@ img {
   content-visibility: auto;
 }
 
+.cover-thumb,
+.cover-ph {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 16px;
+  background: var(--bg-deep);
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.product-card {
+  display: grid;
+  gap: 8px;
+}
+
 .list {
   display: grid;
   gap: 10px;

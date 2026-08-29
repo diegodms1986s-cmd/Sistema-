@@ -13,6 +13,7 @@ import { ReportsPage } from "./pages/ReportsPage";
 import { ServicesPage } from "./pages/ServicesPage";
 import { WelcomePage } from "./pages/WelcomePage";
 import { AdminPage } from "./pages/AdminPage";
+import { FarmaciaPage } from "./pages/FarmaciaPage";
 import { StoreProvider } from "./state";
 
 const Router = Capacitor.isNativePlatform() ? HashRouter : BrowserRouter;
@@ -38,6 +39,7 @@ export default function App() {
             <Route path="/mais" element={<MorePage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/administracao" element={<AdminPage />} />
+            <Route path="/farmacia" element={<FarmaciaPage />} />
             <Route path="*" element={<Navigate to="/plataforma" replace />} />
           </Routes>
         </Shell>

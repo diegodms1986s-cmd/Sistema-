@@ -30,6 +30,16 @@ export interface Service {
   active: boolean;
 }
 
+export type ProductShelf = "geral" | "farmacia";
+
+export interface Product {
+  id: string;
+  name: string;
+  shelf: ProductShelf;
+  priceCents: number;
+  cover: string;
+}
+
 export interface Client {
   id: string;
   name: string;
@@ -55,6 +65,7 @@ export interface AppState {
   company: Company;
   professionals: Professional[];
   services: Service[];
+  products: Product[];
   clients: Client[];
   appointments: Appointment[];
 }

@@ -66,6 +66,13 @@ export function AdminPage() {
         <p style={{ margin: "6px 0 0" }}>{session}</p>
       </div>
       <div className="list">
+        <Link className="card client-card" to="/farmacia">
+          <div>
+            <h3 style={{ margin: 0 }}>Farmácia</h3>
+            <p className="muted">Capas reduzidas em Todos e Farmácia</p>
+          </div>
+          <span>›</span>
+        </Link>
         <Link className="card client-card" to="/empresa">
           <div>
             <h3 style={{ margin: 0 }}>Empresa</h3>
