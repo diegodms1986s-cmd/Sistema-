@@ -4,6 +4,7 @@ import {
   addMinutes,
   appointmentDate,
   formatBRL,
+  formatTime,
   isDateInputValue,
   isTimeInputValue,
   joinDateAndTime,
@@ -150,10 +151,7 @@ export function AppointmentFormPage() {
           </label>
         </div>
         <p className="muted">
-          Término previsto:{" "}
-          {service && endIso
-            ? new Date(endIso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
-            : "—"}
+          Término previsto: {service && endIso ? formatTime(endIso) : "—"}
           {professional ? ` · ${professional.name}` : ""}
         </p>
         <label>

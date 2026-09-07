@@ -40,4 +40,12 @@ describe("novo horário — data e hora", () => {
     fireEvent.submit(screen.getByRole("button", { name: "Salvar" }).closest("form")!);
     expect(await screen.findByText("Informe um horário válido.")).toBeInTheDocument();
   });
+
+  it("mostra o término no horário de Brasília, não em UTC", async () => {
+    renderForm();
+    await waitFor(() => expect(screen.getByLabelText("Hora")).toBeInTheDocument());
+    fireEvent.change(screen.getByLabelText("Serviço"), { target: { value: "svc_barba" } });
+    fireEvent.change(screen.getByLabelText("Hora"), { target: { value: "10:00" } });
+    expect(screen.getByText(/Término previsto:\s*10:30/)).toBeInTheDocument();
+  });
 });
