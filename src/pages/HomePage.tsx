@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { formatBRL, formatDateLong } from "../lib/dates";
+import { formatBRL, formatDateLong, msUntilNextBrazilMidnight } from "../lib/dates";
 import { monthRevenueCents } from "../lib/reports";
 import { appointmentsOnDay } from "../lib/selectors";
 import { hasUserData, mergeStates, recoverSavedAgenda } from "../lib/storage";
@@ -8,9 +8,33 @@ import { AppointmentItem } from "../components/AppointmentItem";
 import { Empty, Fab } from "../components/Shell";
 import { useStore } from "../state";
 
+function useBrazilNow() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    let timer = 0;
+    const tick = () => {
+      setNow(new Date());
+      timer = window.setTimeout(tick, Math.min(60_000, msUntilNextBrazilMidnight()));
+    };
+    timer = window.setTimeout(tick, Math.min(60_000, msUntilNextBrazilMidnight()));
+    const onWake = () => {
+      if (document.visibilityState === "hidden") return;
+      setNow(new Date());
+    };
+    document.addEventListener("visibilitychange", onWake);
+    window.addEventListener("focus", onWake);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onWake);
+      window.removeEventListener("focus", onWake);
+    };
+  }, []);
+  return now;
+}
+
 export function HomePage() {
   const { state, dispatch } = useStore();
-  const today = useMemo(() => new Date(), []);
+  const today = useBrazilNow();
   const todays = appointmentsOnDay(state, today);
   const activeToday = todays.filter((item) => item.status !== "cancelado");
   const revenue = monthRevenueCents(state, today);

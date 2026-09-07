@@ -1,5 +1,6 @@
-import { addDays, format, isSameDay, startOfWeek } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { addCalendarDays, brazilNoon, brazilWeekday, calendarDayKey } from "../lib/dates";
+
+const WEEKDAY_SHORT = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 export function WeekStrip({
   selected,
@@ -8,22 +9,26 @@ export function WeekStrip({
   selected: Date;
   onSelect: (day: Date) => void;
 }) {
-  const start = startOfWeek(selected, { weekStartsOn: 1, locale: ptBR });
-  const days = Array.from({ length: 7 }, (_, index) => addDays(start, index));
+  const selectedKey = calendarDayKey(selected);
+  const weekday = brazilWeekday(selected);
+  const mondayOffset = weekday === 0 ? -6 : 1 - weekday;
+  const startKey = addCalendarDays(selectedKey, mondayOffset);
+  const days = Array.from({ length: 7 }, (_, index) => addCalendarDays(startKey, index));
 
   return (
     <div className="week">
-      {days.map((day) => {
-        const active = isSameDay(day, selected);
+      {days.map((key) => {
+        const date = brazilNoon(key);
+        const active = key === selectedKey;
         return (
           <button
-            key={day.toISOString()}
+            key={key}
             className={`day-btn ${active ? "active" : ""}`}
-            onClick={() => onSelect(day)}
+            onClick={() => onSelect(date)}
             type="button"
           >
-            {format(day, "EEE", { locale: ptBR }).replace(".", "")}
-            <b>{format(day, "d")}</b>
+            {WEEKDAY_SHORT[brazilWeekday(date)]}
+            <b>{Number(key.slice(8))}</b>
           </button>
         );
       })}

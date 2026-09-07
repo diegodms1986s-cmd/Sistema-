@@ -1,5 +1,6 @@
 import type { Appointment, AppState, Client, Professional, Service } from "../types";
 import { STORAGE_KEY } from "../types";
+import { shiftUtcMidnightToBrazil } from "./dates";
 import { emptyState } from "./seed";
 
 export const BACKUP_KEY = "agenda-buddy:v1:backup";
@@ -30,6 +31,11 @@ function parseState(raw: string | null): AppState | null {
     if (!Array.isArray(parsed.appointments)) parsed.appointments = [];
     if (!Array.isArray(parsed.services)) parsed.services = [];
     if (!Array.isArray(parsed.professionals)) parsed.professionals = [];
+    parsed.appointments = parsed.appointments.map((item) => ({
+      ...item,
+      start: shiftUtcMidnightToBrazil(item.start),
+      end: shiftUtcMidnightToBrazil(item.end),
+    }));
     return parsed;
   } catch {
     return null;

@@ -1,8 +1,8 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { parseISO } from "date-fns";
 import {
   addMinutes,
+  appointmentDate,
   formatBRL,
   isDateInputValue,
   isTimeInputValue,
@@ -36,7 +36,7 @@ export function AppointmentFormPage() {
   const [professionalId, setProfessionalId] = useState(
     existing?.professionalId ?? state.professionals.find((item) => item.active)?.id ?? "",
   );
-  const initialStart = existing ? parseISO(existing.start) : new Date();
+  const initialStart = existing ? appointmentDate(existing.start) : new Date();
   const [dateValue, setDateValue] = useState(toDateInputValue(initialStart));
   const [timeValue, setTimeValue] = useState(toTimeInputValue(initialStart));
   const [status, setStatus] = useState<AppointmentStatus>(existing?.status ?? "agendado");

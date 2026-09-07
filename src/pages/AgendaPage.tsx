@@ -1,15 +1,15 @@
 import { useMemo, useState } from "react";
-import { addDays } from "date-fns";
 import { AppointmentItem } from "../components/AppointmentItem";
 import { Empty, Fab } from "../components/Shell";
 import { WeekStrip } from "../components/WeekStrip";
-import { formatDateLong } from "../lib/dates";
+import { addCalendarDays, brazilNoon, calendarDayKey, formatDateLong } from "../lib/dates";
 import { appointmentsOnDay } from "../lib/selectors";
 import { useStore } from "../state";
 
 export function AgendaPage() {
   const { state } = useStore();
-  const [day, setDay] = useState(() => new Date());
+  const [dayKey, setDayKey] = useState(() => calendarDayKey(new Date()));
+  const day = brazilNoon(dayKey);
   const items = useMemo(() => appointmentsOnDay(state, day), [state, day]);
 
   return (
@@ -17,18 +17,18 @@ export function AgendaPage() {
       <div className="row">
         <h1 className="page-title">Agenda</h1>
         <div className="actions">
-          <button className="btn ghost" type="button" onClick={() => setDay(addDays(day, -7))}>
+          <button className="btn ghost" type="button" onClick={() => setDayKey(addCalendarDays(dayKey, -7))}>
             ←
           </button>
-          <button className="btn ghost" type="button" onClick={() => setDay(new Date())}>
+          <button className="btn ghost" type="button" onClick={() => setDayKey(calendarDayKey(new Date()))}>
             Hoje
           </button>
-          <button className="btn ghost" type="button" onClick={() => setDay(addDays(day, 7))}>
+          <button className="btn ghost" type="button" onClick={() => setDayKey(addCalendarDays(dayKey, 7))}>
             →
           </button>
         </div>
       </div>
-      <WeekStrip selected={day} onSelect={setDay} />
+      <WeekStrip selected={day} onSelect={(next) => setDayKey(calendarDayKey(next))} />
       <p className="muted" style={{ textTransform: "capitalize", margin: "14px 0" }}>
         {formatDateLong(day)}
       </p>

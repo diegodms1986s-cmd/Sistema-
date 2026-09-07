@@ -48,6 +48,25 @@ describe("persistência depois da instalação", () => {
     expect(merged.clients.some((client) => client.name === "Beatriz")).toBe(true);
   });
 
+  it("corrige ficha salva como meia-noite UTC para o dia em Brasília", () => {
+    const state = demoState();
+    state.appointments = [
+      {
+        id: "apt_utc",
+        clientId: "cli_ana",
+        serviceId: "svc_corte",
+        professionalId: "pro_diego",
+        start: "2026-09-07T00:00:00.000Z",
+        end: "2026-09-07T00:45:00.000Z",
+        status: "agendado",
+        notes: "",
+        createdAt: "2026-09-06T20:00:00.000Z",
+      },
+    ];
+    saveState(state, { force: true });
+    expect(loadState()?.appointments[0]?.start).toBe("2026-09-07T03:00:00.000Z");
+  });
+
   it("só zera quando o usuário pede", () => {
     saveState(demoState());
     const cleared = resetState();

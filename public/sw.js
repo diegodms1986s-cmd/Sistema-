@@ -1,4 +1,4 @@
-const CACHE = "agenda-buddy-v2";
+const CACHE = "agenda-buddy-v3";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

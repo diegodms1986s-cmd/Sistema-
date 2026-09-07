@@ -1,10 +1,15 @@
-import { addDays, setHours, setMinutes } from "date-fns";
 import type { AppState } from "../types";
+import { addCalendarDays, calendarDayKey, joinDateAndTime } from "./dates";
 import { createId } from "./id";
 
+function pad(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
 function at(dayOffset: number, hours: number, minutes: number): string {
-  const date = setMinutes(setHours(addDays(new Date(), dayOffset), hours), minutes);
-  date.setSeconds(0, 0);
+  const key = addCalendarDays(calendarDayKey(new Date()), dayOffset);
+  const date = joinDateAndTime(key, `${pad(hours)}:${pad(minutes)}`);
+  if (!date) throw new Error("data de demonstração inválida");
   return date.toISOString();
 }
 
